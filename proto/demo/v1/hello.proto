@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+
+package demo.v1;
+
+// go module
+option go_package = "github.com/asdf8601/grpc-demo/internal/pb;pb";
+
+
+// Hello World
+message HelloRequest {
+  string name = 1;  // first filed, name as string
+  map<string, string> tags = 2; // optional: metadata
+}
+
+
+message HelloReply {
+  string message = 1;
+}
+
+
+// Subscription
+message SubscribeRequest {
+  string topic = 1;
+  int64 from_unix_ms = 2; // sends messages from now (0) or past (>0)
+}
+
+
+message Event {
+  string id = 1;
+  string data = 2;
+  int64 ts_unix_ms = 3;
+}
+
+
+
+// Chat
+message ChatMessage {
+  int64 seq = 1;
+  oneof payload {
+    string text = 2;
+    bytes blob = 3;
+  }
+}
+
+
+
+service Demo {
+  // unary: hello world!
+  rpc SayHello(HelloRequest) returns (HelloReply);
+
+  // Server-stream
+  rpc Subscribe(SubscribeRequest) returns (stream Event);
+
+  // Bi-di Chat
+  rpc Chat(stream ChatMessage) returns (stream ChatMessage);
+}
